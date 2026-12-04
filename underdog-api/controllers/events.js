@@ -4,8 +4,8 @@ const { TICKETMASTER_API_KEY } = process.env;
 
 const BASE_URL = 'https://app.ticketmaster.com/discovery/v2/events.json';
 
-// Mirrors the-underdog/src/utils/constants.js — kept in sync manually since
-// the frontend and backend are separate Node projects with no shared code.
+// Single source of truth for the Midwest scope: all event filtering happens
+// server-side, so the frontend just renders what this API returns.
 const MIDWEST_STATES = ['IL', 'IN', 'IA', 'KS', 'MI', 'MN', 'MO', 'NE', 'ND', 'OH', 'SD', 'WI'];
 
 // The trending strip loads on every landing-page visit, not just on search,
@@ -14,6 +14,19 @@ const MIDWEST_STATES = ['IL', 'IN', 'IA', 'KS', 'MI', 'MN', 'MO', 'NE', 'ND', 'O
 // for "what's on this week" — it doesn't need to be second-fresh.
 const TRENDING_CACHE_TTL_MS = 20 * 60 * 1000;
 let trendingCache = { events: [], fetchedAt: 0 };
+
+// Ticketmaster returns venues nationwide, so every route that serves events
+// runs results through this before they reach the client.
+const isMidwestEvent = (eventItem) => {
+  const stateCode = eventItem?._embedded?.venues?.[0]?.state?.stateCode;
+  return Boolean(stateCode) && MIDWEST_STATES.includes(stateCode);
+};
+
+// Search used to fetch only 20 nationwide results and filter in the browser,
+// so popular artists could show zero Midwest dates even when some existed.
+// Pulling a larger, US-only, date-sorted batch and filtering here fixes that
+// with a single Ticketmaster call (no extra pressure on the rate limit).
+const SEARCH_FETCH_SIZE = 200;
 
 const toTicketmasterDateTime = (date) => `${date.toISOString().split('.')[0]}Z`;
 
@@ -33,11 +46,18 @@ const searchEvents = async (req, res, next) => {
       params: {
         keyword: artist,
         apikey: TICKETMASTER_API_KEY,
-        size: 20,
+        countryCode: 'US',
+        sort: 'date,asc',
+        size: SEARCH_FETCH_SIZE,
       },
     });
 
-    return res.send(response.data);
+    const allEvents = response.data?._embedded?.events || [];
+    const midwestEvents = allEvents.filter(isMidwestEvent);
+
+    // Same Ticketmaster event shape as before, so EventCard and the save
+    // logic on the frontend don't change.
+    return res.send({ _embedded: { events: midwestEvents } });
   } catch (err) {
     return next(err);
   }
@@ -72,10 +92,7 @@ const getTrendingEvents = async (req, res, next) => {
 
     const allEvents = response.data?._embedded?.events || [];
 
-    const midwestEvents = allEvents.filter((eventItem) => {
-      const stateCode = eventItem?._embedded?.venues?.[0]?.state?.stateCode;
-      return stateCode && MIDWEST_STATES.includes(stateCode);
-    });
+    const midwestEvents = allEvents.filter(isMidwestEvent);
 
     const trimmed = midwestEvents.slice(0, 12);
 

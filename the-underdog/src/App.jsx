@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Switch, Route, useHistory } from "react-router-dom";
 
 import Header from "./components/Header/Header";
@@ -12,7 +12,6 @@ import AuthModal from "./components/AuthModal/AuthModal";
 import { ToastProvider } from "./components/Toast/ToastProvider";
 import { useToast } from "./components/Toast/ToastContext";
 import { searchEvents, searchMusic } from "./utils/api";
-import { MIDWEST_STATES } from "./utils/constants";
 
 import CurrentUserContext from "./contexts/CurrentUserContext";
 import { signup, signin, checkToken } from "./utils/auth";
@@ -49,13 +48,6 @@ function AppInner() {
   // ===== Saved events =====
   const [savedEvents, setSavedEvents] = useState([]);
   const [savingKey, setSavingKey] = useState(""); // track which event is saving
-
-  const midwestEvents = useMemo(() => {
-    return events.filter((eventItem) => {
-      const stateCode = eventItem?._embedded?.venues?.[0]?.state?.stateCode;
-      return stateCode && MIDWEST_STATES.includes(stateCode);
-    });
-  }, [events]);
 
   const handleSearch = (searchValue) => {
     setArtistName(searchValue);
@@ -294,7 +286,7 @@ function AppInner() {
                 onSearch={handleSearch}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
-                events={midwestEvents}
+                events={events}
                 artistName={artistName}
                 loggedIn={loggedIn}
                 onRequireAuth={openSignin}
