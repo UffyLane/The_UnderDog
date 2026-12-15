@@ -73,8 +73,7 @@ Environment Variables
 
 Create a .env file:
 
-VITE_API_URL=http://localhost:3000
-VITE_TICKETMASTER_KEY=your_ticketmaster_key
+VITE_API_BASE_URL=http://localhost:3000
 Running the App
 
 Start development server:

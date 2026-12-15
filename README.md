@@ -30,7 +30,7 @@ Search for any artist (e.g. "Radiohead", "SZA", "Logic") to see Midwest events p
 ## Features
 
 - **Artist search** — powered by the Ticketmaster Discovery API
-- **Midwest filtering** — results scoped to IL, OH, MI, IN, WI, MN, MO, IA, KS, NE
+- **Midwest filtering** — results scoped to IL, OH, MI, IN, WI, MN, MO, IA, KS, NE, ND, SD
 - **Authentication** — secure sign up / log in with JWT
 - **Save events** — authenticated users can save concerts to their profile dashboard
 - **Protected routes** — unauthenticated users are redirected to sign in
@@ -43,9 +43,9 @@ Search for any artist (e.g. "Radiohead", "SZA", "Logic") to see Midwest events p
 
 **Frontend**
 - React + Vite
-- React Router v6
+- React Router v5
 - Context API (global auth state)
-- CSS Modules
+- CSS (one file per component)
 
 **Backend**
 - Node.js + Express
@@ -107,6 +107,7 @@ Create `.env`:
 PORT=3000
 MONGO_URI=mongodb://127.0.0.1:27017/underdog_db
 JWT_SECRET=your_jwt_secret
+TICKETMASTER_API_KEY=your_ticketmaster_key
 NODE_ENV=development
 ```
 
@@ -122,8 +123,7 @@ npm install
 
 Create `.env`:
 ```
-VITE_API_URL=http://localhost:3000
-VITE_TICKETMASTER_KEY=your_ticketmaster_key
+VITE_API_BASE_URL=http://localhost:3000
 ```
 
 ```bash

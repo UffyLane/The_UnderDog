@@ -111,7 +111,7 @@ underdog-api/
 | GET | `/health` | Health check — returns `{ "status": "ok" }` |
 | POST | `/signup` | Create an account |
 | POST | `/signin` | Log in, receive a JWT |
-| GET | `/events?artist=` | Search Ticketmaster events for an artist (up to 20 results, unfiltered by region) |
+| GET | `/events?artist=` | Search Ticketmaster events for an artist (Midwest shows only) |
 | GET | `/music/soundcloud/search?query=` | Search SoundCloud tracks |
 | GET | `/music/tidal/search?query=` | Search TIDAL tracks |
 | GET | `/music/search?query=` | Search both and merge the results |
