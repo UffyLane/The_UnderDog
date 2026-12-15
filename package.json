@@ -9,8 +9,6 @@
     "build": "npm run build --prefix the-underdog"
   },
   "dependencies": {
-    "concurrently": "^8.2.2",
-    "axios": "^1.13.6",
-    "mongodb": "^7.1.0"
+    "concurrently": "^8.2.2"
   }
 }
